@@ -68,6 +68,8 @@ export interface RevealInfo {
   gained: Record<string, number>;
   /** aciertos seguidos de la verdad (solo jugadores con racha de 2 o más) */
   streak?: Record<string, number>;
+  /** texto de cada opción (para recordar las mejores mentiras al final) */
+  texts?: Record<string, string>;
 }
 
 export interface GameState {

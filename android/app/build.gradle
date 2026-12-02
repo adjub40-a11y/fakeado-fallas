@@ -9,7 +9,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Codemagic pone el número de compilación; en local se usa 1
         versionCode 6 // súbelo en 1 en cada versión nueva (en Google Play la 1.1.0 es la 4)
-        versionName "1.2.0"
+        versionName "1.3.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

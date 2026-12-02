@@ -284,7 +284,9 @@ export function toReveal(step: HostStep): HostStep {
   for (const [pid, g] of Object.entries(gained)) {
     if (players[pid]) players[pid] = { ...players[pid], score: (players[pid].score || 0) + g };
   }
-  const reveal = { truthId: secret.truthId, answer: secret.answer, fact: secret.fact, authors: secret.authors, gained, ...(Object.keys(streak).length ? { streak } : {}) };
+  const texts: Record<string, string> = {};
+  for (const o of room.game.options || []) if (o.id !== secret.truthId) texts[o.id] = o.text;
+  const reveal = { truthId: secret.truthId, answer: secret.answer, fact: secret.fact, authors: secret.authors, gained, texts, ...(Object.keys(streak).length ? { streak } : {}) };
   const game: GameState = { ...room.game, phase: 'reveal', deadline: null, reveal };
   const history = { ...(room.history || {}), ['q' + room.game.qNum]: { reveal, votes: { ...votes } } };
   return { room: { ...room, players, game, history }, secret };
@@ -349,8 +351,20 @@ export function awards(room: RoomState) {
   const act = activePlayers(room);
   const best = act.slice().sort((a, b) => (fooled[b] ?? 0) - (fooled[a] ?? 0))[0];
   const hardest = act.slice().sort((a, b) => (wrong[a] ?? 0) - (wrong[b] ?? 0))[0];
+  // la mentira estrella: la que más jugadores se tragaron en toda la partida
+  let bestLie: { text: string; authors: string[]; n: number } | null = null;
+  for (const h of history) {
+    const texts = h.reveal.texts || {};
+    for (const [opt, auth] of Object.entries(h.reveal.authors || {})) {
+      const players = auth.filter((a) => a !== 'house');
+      if (opt === h.reveal.truthId || !players.length || !texts[opt]) continue;
+      const n = Object.entries(h.votes).filter(([v, o]) => o === opt && !auth.includes(v)).length;
+      if (n > 0 && (!bestLie || n > bestLie.n)) bestLie = { text: texts[opt], authors: players, n };
+    }
+  }
   return {
     bestLiar: best && (fooled[best] ?? 0) > 0 ? { pid: best, n: fooled[best] } : null,
     hardestToFool: hardest ? { pid: hardest, n: wrong[hardest] ?? 0 } : null,
+    bestLie,
   };
 }

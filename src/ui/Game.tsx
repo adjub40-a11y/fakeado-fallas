@@ -1,5 +1,6 @@
 import { T } from '../i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import type { RoomConn } from '../net/conn';
 import type { RoomState } from '../engine/types';
 import * as H from '../engine/host';
@@ -458,6 +459,39 @@ export function xupitoFor(room: RoomState, rows: ReturnType<typeof H.ranking>) {
   return { kind: 'xocolata', emoji: '🍫', text: T('¡Xupito de xocolata!') };
 }
 
+const STORE_ANDROID = 'https://play.google.com/store/apps/details?id=es.fakeado.fallas';
+const STORE_IOS = 'https://apps.apple.com/app/id6837675246';
+
+/** Texto para compartir el resultado por WhatsApp u otra app */
+export function shareText(room: RoomState): string {
+  const rows = H.ranking(room);
+  const aw = H.awards(room);
+  const medals = ['🥇', '🥈', '🥉'];
+  const lines = ['🔥 ' + T('¡Partida de ¡Fakeado! Fallas terminada!'), ''];
+  rows.slice(0, 3).forEach((r, i) => lines.push(`${medals[i]} ${r.avatar} ${r.name}: ${r.score.toLocaleString('es-ES')}`));
+  if (aw.bestLie) {
+    const who = aw.bestLie.authors.map((a) => room.players[a]?.name).filter(Boolean).join(' / ');
+    lines.push('', '🏆 ' + T('Mentira estrella: «{t}» de {who} ({n} engañados)', { t: aw.bestLie.text, who, n: aw.bestLie.n }));
+  }
+  const store = Capacitor.getPlatform() === 'ios' ? STORE_IOS : STORE_ANDROID;
+  lines.push('', T('¿Quién sabe más de Fallas? Juega con nosotros 👉') + ' ' + store);
+  return lines.join('\n');
+}
+
+async function shareResult(room: RoomState) {
+  const text = shareText(room);
+  sfx.tap();
+  try {
+    if (navigator.share) {
+      await navigator.share({ text });
+      return;
+    }
+  } catch (e) {
+    if ((e as Error)?.name === 'AbortError') return;
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+}
+
 export function Final({ room, host, onExit }: { room: RoomState; host: HostApi; onExit: () => void }) {
   useEffect(() => {
     mascleta(true);
@@ -480,6 +514,15 @@ export function Final({ room, host, onExit }: { room: RoomState; host: HostApi; 
         </div>
       )}
       <Ranking room={room} />
+      {aw.bestLie && (
+        <div className="reveal-item pop">
+          <div className="label">🏆 {T('Mentira estrella de la partida')}</div>
+          <div className="text">«{aw.bestLie.text}»</div>
+          <div className="who">
+            {T('De {who} · se la tragaron {n}', { who: aw.bestLie.authors.map((a) => nameOf(room, a)).join(' / '), n: aw.bestLie.n })}
+          </div>
+        </div>
+      )}
       {(aw.bestLiar || aw.hardestToFool) && (
         <div className="card paper stack" style={{ gap: 8 }}>
           {aw.bestLiar && (
@@ -500,6 +543,9 @@ export function Final({ room, host, onExit }: { room: RoomState; host: HostApi; 
           {T('Jugar otra vez')}
         </button>
       )}
+      <button className="btn white" onClick={() => shareResult(room)}>
+        📲 {T('Compartir resultado')}
+      </button>
       <button className="btn white" onClick={onExit}>
         {T('Salir al inicio')}
       </button>

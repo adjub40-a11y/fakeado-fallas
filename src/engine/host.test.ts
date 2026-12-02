@@ -188,3 +188,18 @@ describe('verdad aproximada', () => {
     expect(truthKind('2,5', '3', ['tres', '2', '3 kilómetros'])).toBeNull();
   });
 });
+
+describe('mentira estrella', () => {
+  it('recuerda la mentira que más jugadores se tragaron', () => {
+    const r = room([4, 4, 4]);
+    const rand = seeded(7);
+    let st = H.startGame(r, bank, 0, rand);
+    st = { ...st, room: { ...st.room, lies: { p0: { text: 'la luna', at: 1 }, p1: { text: 'marte', at: 1 }, p2: { text: 'saturno', at: 1 } } } };
+    st = H.toVote(st, 1, rand);
+    const opts = st.room.game!.options!;
+    const luna = opts.find((o) => o.text === 'la luna')!.id;
+    st = { ...st, room: { ...st.room, votes: { p1: luna, p2: luna, p0: opts.find((o) => o.text === 'marte')!.id } } };
+    st = H.toReveal(st);
+    expect(H.awards(st.room).bestLie).toEqual({ text: 'la luna', authors: ['p0'], n: 2 });
+  });
+});
