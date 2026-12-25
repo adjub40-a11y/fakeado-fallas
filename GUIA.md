@@ -66,8 +66,10 @@ Tu web quedará en `https://<projectId>.web.app` (por ejemplo `https://fakeado-1
 | `VITE_FB_DATABASE_URL` | databaseURL | firebase | no |
 | `VITE_FB_PROJECT_ID` | projectId | firebase | no |
 | `VITE_FB_APP_ID` | appId | firebase | no |
-| `VITE_WEB_URL` | `https://<projectId>.web.app` | firebase | no |
+| `VITE_WEB_URL` | `https://fakeado-2aaf4.web.app/fallas` | firebase | no |
 | `FIREBASE_SERVICE_ACCOUNT` | pega **todo** el contenido del `.json` de la fase 1 | firebase_deploy | **sí** |
+
+> Si ya creaste `VITE_WEB_URL` en Codemagic con otra dirección, cámbiala: la variable de Codemagic manda sobre `.env.production` y el QR se generaría mal.
 
 4. **Start new build › web-deploy**. Tarda unos 5 minutos. Al terminar abre `https://<projectId>.web.app`: ya puedes jugar desde el ordenador, y `https://<projectId>.web.app/privacidad.html` es la URL de privacidad para las tiendas.
 
