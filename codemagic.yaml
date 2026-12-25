@@ -119,7 +119,10 @@ workflows:
         script: npm run build
       - name: Publicar el sitio de Fallas y aplicar reglas de la base de datos
         script: |
-          echo "$FIREBASE_SERVICE_ACCOUNT" > "$CM_BUILD_DIR/firebase-sa.json"
+          set -e
+          # printf y no echo: echo puede convertir los \n de la clave en saltos de línea y romper el JSON
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$CM_BUILD_DIR/firebase-sa.json"
+          node -e 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"))' "$CM_BUILD_DIR/firebase-sa.json" 2>/dev/null || { echo "La clave no es un JSON válido"; exit 1; }
           export GOOGLE_APPLICATION_CREDENTIALS="$CM_BUILD_DIR/firebase-sa.json"
           # Sitio propio de Fallas (se crea una vez; si ya existe, el error se ignora)
           npx --yes firebase-tools@latest hosting:sites:create fakeado-fallas --project fakeado-2aaf4 --non-interactive || true
