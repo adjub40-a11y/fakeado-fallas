@@ -6,7 +6,7 @@ import bankEs from './data/questions.json';
 import bankVa from './data/questions.va.json';
 import type { Question, RoomState, Settings } from './engine/types';
 import * as H from './engine/host';
-import type { RoomConn } from './net/conn';
+import { ROOM_CODE_LENGTH, type RoomConn } from './net/conn';
 import { LocalRoom } from './net/local';
 import { createOnlineRoom, isOnlineAvailable, joinOnlineRoom } from './net/firebase';
 import { getPrefs, getProfile, savePrefs, saveProfile, setLastRoom, type Profile } from './ui/local';
@@ -40,7 +40,7 @@ type Screen =
 export default function App() {
   const [screen, setScreen] = useState<Screen>(() => {
     const code = new URLSearchParams(location.search).get('sala');
-    if (code && /^[A-Za-z]{6}$/.test(code)) return getProfile() ? { name: 'join', code } : { name: 'profile', then: { name: 'join', code } };
+    if (code && new RegExp(`^[A-Za-z]{${ROOM_CODE_LENGTH}}$`).test(code)) return getProfile() ? { name: 'join', code } : { name: 'profile', then: { name: 'join', code } };
     return getProfile() ? { name: 'home' } : { name: 'profile' };
   });
   const [, force] = useState(0);
@@ -276,7 +276,7 @@ function Join({ initial, onBack, onJoined }: { initial?: string; onBack: () => v
   const [err, setErr] = useState<string | null>(null);
   async function go(e?: React.FormEvent) {
     e?.preventDefault();
-    if (code.length !== 6) return;
+    if (code.length !== ROOM_CODE_LENGTH) return;
     setBusy(true);
     setErr(null);
     try {
@@ -299,7 +299,7 @@ function Join({ initial, onBack, onJoined }: { initial?: string; onBack: () => v
     setBusy(false);
   }
   useEffect(() => {
-    if (initial && initial.length === 6) go();
+    if (initial && initial.length === ROOM_CODE_LENGTH) go();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
@@ -311,17 +311,17 @@ function Join({ initial, onBack, onJoined }: { initial?: string; onBack: () => v
           <input
             className="input code"
             value={code}
-            maxLength={6}
+            maxLength={ROOM_CODE_LENGTH}
             autoCapitalize="characters"
             autoComplete="off"
             autoCorrect="off"
             onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
             placeholder="ABCD"
-            aria-label={T('Código de 6 letras')}
+            aria-label={T('Código de 4 letras')}
           />
         </label>
         {err && <div className="error">{err}</div>}
-        <button className="btn" disabled={busy || code.length !== 6}>
+        <button className="btn" disabled={busy || code.length !== ROOM_CODE_LENGTH}>
           {busy ? T('Conectando…') : T('Entrar')}
         </button>
       </form>

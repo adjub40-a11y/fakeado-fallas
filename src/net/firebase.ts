@@ -1,7 +1,10 @@
 import { T } from '../i18n';
 // Conexión multimóvil con Firebase Realtime Database + autenticación anónima
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, signInAnonymously, onAuthStateChanged, type Auth } from 'firebase/auth';
+import {
+  initializeAuth, getAuth, signInAnonymously, indexedDBLocalPersistence, browserLocalPersistence,
+  inMemoryPersistence, type Auth,
+} from 'firebase/auth';
 import {
   getDatabase, ref, onValue, set, update, get, remove, runTransaction, onDisconnect, serverTimestamp,
   type Database,
@@ -20,28 +23,50 @@ export function isOnlineAvailable(): boolean {
   return firebaseConfigured();
 }
 
+/** Tiempo máximo esperando al servidor de identidad. Pasado este tiempo, la pantalla muestra error en vez de quedarse "conectando". */
+const AUTH_TIMEOUT_MS = 15000;
+
+function createAuth(a: FirebaseApp): Auth {
+  // En iPhone/iPad (WKWebView) el almacenamiento del navegador puede no estar disponible:
+  // probamos IndexedDB, luego localStorage y, si no hay ninguno, guardamos la sesión en memoria.
+  try {
+    return initializeAuth(a, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence],
+    });
+  } catch {
+    // ya inicializado (p. ej. tras un error anterior): reutilizamos la instancia
+    return getAuth(a);
+  }
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_, rej) => {
+    timer = setTimeout(() => rej(new Error('auth-timeout')), ms);
+  });
+  return Promise.race([p, limit]).finally(() => clearTimeout(timer));
+}
+
 async function ensure(): Promise<string> {
   if (!firebaseConfigured()) throw new Error(T('El juego online no está configurado.'));
   if (!app) {
     app = initializeApp(firebaseConfig);
     await startAppCheck(app);
-    auth = getAuth(app);
+    auth = createAuth(app);
     db = getDatabase(app);
     onValue(ref(db, '.info/serverTimeOffset'), (s) => (offset = s.val() || 0));
   }
-  if (auth.currentUser) return auth.currentUser.uid;
-  await new Promise<void>((res) => {
-    const off = onAuthStateChanged(auth, (u) => {
-      if (u) {
-        off();
-        res();
-      }
-    });
-    signInAnonymously(auth).catch(() => {
-      /* el error se verá al usar la base de datos */
-    });
-  });
-  return auth.currentUser!.uid;
+  try {
+    // espera a que se cargue la sesión guardada (si la hay) antes de crear una nueva
+    await withTimeout(auth.authStateReady(), AUTH_TIMEOUT_MS);
+    if (auth.currentUser) return auth.currentUser.uid;
+    const cred = await withTimeout(signInAnonymously(auth), AUTH_TIMEOUT_MS);
+    return cred.user.uid;
+  } catch (e) {
+    // antes el error se tragaba y la app se quedaba esperando para siempre
+    console.error('Inicio de sesión anónimo fallido', e);
+    throw new Error(T('No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.'));
+  }
 }
 
 class FirebaseRoom implements RoomConn {

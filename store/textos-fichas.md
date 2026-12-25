@@ -42,7 +42,7 @@ PARA PEQUES Y MAYORES
 • Premio de casal al ganador: ¡una de bunyols para los mayores y un xupito de xocolata para los peques! (se puede desactivar)
 
 VARIOS MÓVILES, UNA PARTIDA
-Uno crea la sala y los demás entran con un código de 6 letras. También podéis usar una tablet como pantalla grande, o jugar pasando un solo móvil.
+Uno crea la sala y los demás entran con un código de 4 letras. También podéis usar una tablet como pantalla grande, o jugar pasando un solo móvil.
 
 SIN ANUNCIOS NI REGISTRO
 Solo un apodo. Partidas privadas con código.
@@ -110,7 +110,7 @@ PER A MENUTS I MAJORS
 • Música de dolçaina i tabalet, l'Himne Regional i mascletà quan algú es menja una mentida.
 
 DIVERSOS MÒBILS, UNA PARTIDA
-Un crea la sala i els altres entren amb un codi de 6 lletres. També podeu jugar passant un sol mòbil.
+Un crea la sala i els altres entren amb un codi de 4 lletres. També podeu jugar passant un sol mòbil.
 
 SENSE ANUNCIS NI REGISTRE
 Només un malnom. Partides privades amb codi.

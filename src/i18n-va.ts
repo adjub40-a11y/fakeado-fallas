@@ -43,9 +43,10 @@ export const VA: Record<string, string> = {
   'Como pantalla grande': 'Com a pantalla gran',
   'Tablet, ordenador o tele: todos ven las preguntas aquí': 'Tauleta, ordinador o tele: tots veuen les preguntes ací',
   'Código de la sala': 'Codi de la sala',
-  'Código de 6 letras': 'Codi de 6 lletres',
+  'Código de 4 letras': 'Codi de 4 lletres',
   'Conectando…': 'Connectant…',
   Entrar: 'Entrar',
+  'No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.': 'No s’ha pogut connectar amb el servidor. Comprova la connexió i torna-ho a intentar.',
   ' O escanea el QR para jugar desde el navegador.': ' O escaneja el QR per a jugar des del navegador.',
   'QR para unirse a la sala {code}': 'QR per a unir-se a la sala {code}',
 

@@ -82,8 +82,10 @@ export function cleanRemote(raw: any): RoomState | null {
 }
 
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // sin I ni O para no confundir
+/** Longitud del código de sala: 4 letras (ver README). Cambiarla obliga a revisar App.tsx y los textos. */
+export const ROOM_CODE_LENGTH = 4;
 export function randomCode(rand = Math.random): string {
   let s = '';
-  for (let i = 0; i < 6; i++) s += LETTERS[Math.floor(rand() * LETTERS.length)];
+  for (let i = 0; i < ROOM_CODE_LENGTH; i++) s += LETTERS[Math.floor(rand() * LETTERS.length)];
   return s;
 }
