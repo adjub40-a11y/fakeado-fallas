@@ -1,0 +1,8 @@
+{
+  "projects": { "default": "fakeado-2aaf4" },
+  "targets": {
+    "fakeado-2aaf4": {
+      "hosting": { "fallas": ["fakeado-fallas"] }
+    }
+  }
+}

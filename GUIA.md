@@ -40,7 +40,9 @@ Datos fijos de la app: identificador **`es.fakeado.fallas`** · producto de comp
    - `apiKey`, `authDomain`, `databaseURL`, `projectId`, `appId`
 6. En la misma configuración, pestaña **Cuentas de servicio › Generar nueva clave privada**. Se descarga un archivo `.json`. Guárdalo: lo usarás en la fase 3 para publicar la web.
 
-Tu web quedará en `https://<projectId>.web.app` (por ejemplo `https://fakeado-1234.web.app`).
+Tu web de ¡Fakeado! quedará en `https://<projectId>.web.app` (por ejemplo `https://fakeado-1234.web.app`). La de Fallas tiene su propio sitio: `https://fakeado-fallas.web.app`.
+
+**Sitio de Fallas (una vez):** en la consola de Firebase › **Compilación › Hosting › Añadir otro sitio** › ID `fakeado-fallas`. Si ese nombre ya está cogido, elige otro (por ejemplo `fakeado-fallas-valencia`) y pon esa misma dirección en `VITE_WEB_URL` y en `.firebaserc`. Codemagic también lo crea solo en el primer web-deploy.
 
 ---
 
@@ -66,12 +68,12 @@ Tu web quedará en `https://<projectId>.web.app` (por ejemplo `https://fakeado-1
 | `VITE_FB_DATABASE_URL` | databaseURL | firebase | no |
 | `VITE_FB_PROJECT_ID` | projectId | firebase | no |
 | `VITE_FB_APP_ID` | appId | firebase | no |
-| `VITE_WEB_URL` | `https://fakeado-2aaf4.web.app/fallas` | firebase | no |
+| `VITE_WEB_URL` | `https://fakeado-fallas.web.app` | firebase | no |
 | `FIREBASE_SERVICE_ACCOUNT` | pega **todo** el contenido del `.json` de la fase 1 | firebase_deploy | **sí** |
 
 > Si ya creaste `VITE_WEB_URL` en Codemagic con otra dirección, cámbiala: la variable de Codemagic manda sobre `.env.production` y el QR se generaría mal.
 
-4. **Start new build › web-deploy**. Tarda unos 5 minutos. Al terminar abre `https://<projectId>.web.app`: ya puedes jugar desde el ordenador, y `https://<projectId>.web.app/privacidad.html` es la URL de privacidad para las tiendas.
+4. **Start new build › web-deploy**. Tarda unos 5 minutos. Al terminar abre `https://<projectId>.web.app` (¡Fakeado!) y `https://fakeado-fallas.web.app` (Fallas): ya puedes jugar desde el ordenador. Las URL de privacidad son `https://<projectId>.web.app/privacidad.html` (¡Fakeado!) y `https://fakeado-fallas.web.app/privacidad.html` (Fallas).
 
 **Prueba rápida:** abre la web en el ordenador, **Crear partida › Como pantalla grande**, y únete desde dos móviles con el navegador escaneando el QR. Si funciona, el servidor está listo.
 

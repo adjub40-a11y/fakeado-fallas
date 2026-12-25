@@ -117,9 +117,11 @@ workflows:
       - *install
       - name: Compilar la web
         script: npm run build
-      - name: Publicar en Firebase Hosting y aplicar reglas de la base de datos
+      - name: Publicar el sitio de Fallas y aplicar reglas de la base de datos
         script: |
           echo "$FIREBASE_SERVICE_ACCOUNT" > "$CM_BUILD_DIR/firebase-sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$CM_BUILD_DIR/firebase-sa.json"
-          npx --yes firebase-tools@latest deploy --only hosting,database --project fakeado-2aaf4 --non-interactive
+          # Sitio propio de Fallas (se crea una vez; si ya existe, el error se ignora)
+          npx --yes firebase-tools@latest hosting:sites:create fakeado-fallas --project fakeado-2aaf4 --non-interactive || true
+          npx --yes firebase-tools@latest deploy --only hosting:fallas,database --project fakeado-2aaf4 --non-interactive
           rm -f "$CM_BUILD_DIR/firebase-sa.json"

@@ -1,6 +1,7 @@
 {
   "database": { "rules": "database.rules.json" },
   "hosting": {
+    "target": "fallas",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*"],
     "headers": [
